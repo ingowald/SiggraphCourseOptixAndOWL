@@ -154,7 +154,9 @@ Shows:
 - how to use `owlBufferGetPointer()` to query a device buffer's device
   address on the host, and then using CUDA interop (`cudaMemcpy()`) to
   copy that buffer's content to host memory.
-  
+
+<img src="Chapter1d-FirstBufferAndTestFrame/result.jpg" width="400" alt="Step 1d result">
+
 ## Step 1e: OptiX "Globals" and OWL "Launch Parameters"  ([Chapter1e-OptixGlobalsAndLaunchParams](Chapter1e-OptixGlobalsAndLaunchParams/))
 
 This sample introduces the concept of OptiX per-launch "globals" (data
@@ -185,8 +187,8 @@ Shows:
   
 - how to issue a optix launch with a given set of launch param values.
 
+<img src="Chapter1e-OptixGlobalsAndLaunchParams/result.jpg" width="400" alt="Step 1e result">
 
-  
 # Chapter 2 -- Our First Geometry
 
 ## Step 2a: First Geometry ([Chapter2a-FirstGeometry](Chapter2a-FirstGeometry/))
@@ -194,24 +196,34 @@ Shows:
 Traces our first rays: a hard-coded triangle mesh, BLAS and TLAS,
 closest-hit and miss programs, and a hard-coded camera.
 
+<img src="Chapter2a-FirstGeometry/result.jpg" width="400" alt="Step 2a result">
+
 ## Step 2b: Interactive Viewer ([Chapter2b-InteractiveViewer](Chapter2b-InteractiveViewer/))
 
 Moves to an interactive GLFW-based viewer, with per-frame camera and
 frame buffer passed through the launch params.
+
+<img src="Chapter2b-InteractiveViewer/result.jpg" width="400" alt="Step 2b result">
 
 ## Step 2c: First Real Scene Geometry ([Chapter2c-FirstRealSceneGeometry](Chapter2c-FirstRealSceneGeometry/))
 
 Loads triangle meshes from a `.mini` file (via miniScene) instead of
 the hard-coded box.
 
+<img src="Chapter2c-FirstRealSceneGeometry/result.jpg" width="400" alt="Step 2c result">
+
 ## Step 2d: Simple Shading ([Chapter2d-SimpleShading](Chapter2d-SimpleShading/))
 
 Per-geometry program data (vertex/index buffers, base color) used for
 normal-based shading in the closest-hit program.
 
+<img src="Chapter2d-SimpleShading/result.jpg" width="400" alt="Step 2d result">
+
 ## Step 2e: Instances ([Chapter2e-Instances](Chapter2e-Instances/))
 
 One BLAS per unique object, and a TLAS with per-instance transforms.
+
+<img src="Chapter2e-Instances/result.jpg" width="400" alt="Step 2e result">
 
 # Chapter 3 -- Better Shading
 
@@ -220,25 +232,35 @@ One BLAS per unique object, and a TLAS with per-instance transforms.
 Closest-hit programs report hits back to the raygen program through
 per-ray data; all shading moves into raygen.
 
+<img src="Chapter3a-PerRayData/result.jpg" width="400" alt="Step 3a result">
+
 ## Step 3b: Shadow Rays ([Chapter3b-ShadowRays](Chapter3b-ShadowRays/))
 
 A directional light, and shadow rays traced from each visible surface
 point.
+
+<img src="Chapter3b-ShadowRays/result.jpg" width="400" alt="Step 3b result">
 
 ## Step 3c: Multiple Ray Types, Any-Hit, and Terminate-Ray ([Chapter3c-MultipleRayTypesAnyHitAndTerminateRay](Chapter3c-MultipleRayTypesAnyHitAndTerminateRay/))
 
 Separate ray types (and PRDs and programs) for primary and shadow
 rays; shadow rays stop at the first occluder.
 
+<img src="Chapter3c-MultipleRayTypesAnyHitAndTerminateRay/result.jpg" width="400" alt="Step 3c result">
+
 ## Step 3d: Textures ([Chapter3d-Textures](Chapter3d-Textures/))
 
 Materials from the scene: base colors, and color textures via
 `OWLTexture`.
 
+<img src="Chapter3d-Textures/result.jpg" width="400" alt="Step 3d result">
+
 ## Step 3e: Alpha Textures ([Chapter3e-AlphaTextures](Chapter3e-AlphaTextures/))
 
 Texture transparency (alpha) handled in any-hit programs, for both
 primary and shadow rays.
+
+<img src="Chapter3e-AlphaTextures/result.jpg" width="400" alt="Step 3e result">
 
 # Chapter 4 -- Path Tracing
 
@@ -247,14 +269,20 @@ primary and shadow rays.
 A simple path tracer with diffuse bounces and next-event estimation
 toward a directional light.
 
+<img src="Chapter4a-DiffusePathTracing/result.jpg" width="400" alt="Step 4a result">
+
 ## Step 4b: Accumulation Buffer and Progressive Refinement ([Chapter4b-AccumBufferAndProgressiveRefinement](Chapter4b-AccumBufferAndProgressiveRefinement/))
 
 Accumulates frames so the image converges while the camera is still.
+
+<img src="Chapter4b-AccumBufferAndProgressiveRefinement/result.jpg" width="400" alt="Step 4b result">
 
 ## Step 4c: Reflection and Refraction ([Chapter4c-ReflectionRefraction](Chapter4c-ReflectionRefraction/))
 
 Glass/water materials (reflection and refraction) and interpolated
 shading normals.
+
+<img src="Chapter4c-ReflectionRefraction/result.jpg" width="400" alt="Step 4c result">
 
 # Chapter 5 -- Advanced Topics
 
@@ -263,10 +291,14 @@ shading normals.
 Spheres as user-defined geometry, with bounds and intersection
 programs (the "Ray Tracing in One Weekend" scene).
 
+<img src="Chapter5a-UserGeom/result.jpg" width="400" alt="Step 5a result">
+
 ## Step 5b: CUDA Interop ([Chapter5b-CudaInterOp](Chapter5b-CudaInterOp/))
 
 CUDA kernels animate the scene directly in OWL buffers every frame,
 followed by accel and SBT rebuilds.
+
+<img src="Chapter5b-CudaInterOp/result.jpg" width="400" alt="Step 5b result">
 
 Each step's directory has its own `README.md` describing exactly what
 changed relative to the previous step (including a step-by-step
