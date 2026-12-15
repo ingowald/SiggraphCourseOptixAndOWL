@@ -9,9 +9,10 @@ Siggraph 26 Course on RTX Ray Tracing with OptiX and OWL.
 **Landscape model**: for best experience, download the PBRT
 landscape model (in mini format) from
 [Google Drive](https://drive.google.com/file/d/1_opB0ZAS8jDRBRVJXBFbfDbZ5praXAsb/view?usp=sharing),
-and place it into the `data/` directory of your clone of this repo, as
-`data/ls.mini` (that is the name the samples look for). Steps 2e, 3e, and 4c default to this model; all
-other steps work with the small models that ship in `data/`.
+and place it into the `data/` directory of your clone of this
+repo, as `data/ls.mini` (that is the name the samples look for).
+Steps 2e, 3e, and 4c default to this model; all other steps work
+with the small models that ship in `data/`.
 
 # Building and Running
 
