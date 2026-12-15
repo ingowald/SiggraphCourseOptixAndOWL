@@ -64,12 +64,13 @@ struct SampleViewer : public owl::viewer::OWLViewer
   
   OWLGeom metalSpheresGeom, lambertianSpheresGeom, dielectricSpheresGeom;
   
-  /*! track some linear sequence number for each frame, so each frame
-    can use a new set of random numbers. this also serves as
-    acounting how many frames have been accumulated already, so will
+  /*! counts how many frames have been accumulated already, so will
     get reset to 0 every time the camera or other render settings
-    change. */
+    change - and, since the spheres move, in every frame. */
   int accumID = 0;
+  /*! running frame counter that never gets reset, so each frame can
+    use a new set of random numbers */
+  int frameID = 0;
   
   // inputs for cuda kernel that'll interpolate materials (glass all
   // has same IOR, nothing to animate)
@@ -201,6 +202,9 @@ void SampleViewer::buildPipeline()
     { "accumID",
       OWL_INT,
       OWL_OFFSETOF(OptixGlobals,frameBuffer.accumID) },
+    { "frameID",
+      OWL_INT,
+      OWL_OFFSETOF(OptixGlobals,frameBuffer.frameID) },
     // ------------------------------------------------------------------
     { nullptr },
   };
@@ -571,6 +575,7 @@ void SampleViewer::render()
   owlParamsSetPointer(lp,"fb.color",fbPointer);
   owlParamsSetBuffer(lp,"fb.accum",accumBuffer);
   owlParamsSet1i(lp,"accumID",thisFrameID);
+  owlParamsSet1i(lp,"frameID",frameID++);
   
   owlParamsSetGroup(lp,"world",tlas);
 

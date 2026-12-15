@@ -313,8 +313,11 @@ OPTIX_RAYGEN_PROGRAM(renderFrame)()
   if (pixel.y >= fb.size.y) return;
 
   // delta: initialize a random number generator based on pixel coord
-  RNG rng(pixel.x+fb.accumID*fb.size.x,
-          pixel.y+fb.accumID*fb.size.y);
+  // (seeded with frameID, not accumID: accumID gets reset to 0 every
+  // frame because the scene moves, which would give the same random
+  // numbers - and thus the same noise pattern - in every frame)
+  RNG rng(pixel.x+fb.frameID*fb.size.x,
+          pixel.y+fb.frameID*fb.size.y);
 
   int numSPP = 8;
   vec3f sumRadiances = 0.f;

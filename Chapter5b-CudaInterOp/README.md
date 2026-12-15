@@ -10,6 +10,7 @@ rebuilding the accels and the SBT.
 2. keep the OWL buffer handles for sphere positions and materials
 3. add CUDA kernels that animate those every frame
 4. after animating: rebuild the accels (`owlGroupBuildAccel()`) and the SBT (`owlBuildSBT()`)
+5. reset accumulation every frame, and seed the random numbers with a separate, never-reset `frameID`
 
 ## What's new relative to 5a
 
@@ -32,6 +33,11 @@ rebuilding the accels and the SBT.
 - **Accumulation** is reset every frame (the scene is always moving).
   To make up for that, the raygen program traces **8 samples per
   pixel** per frame.
+- **Random seed**: since `accumID` is now always 0, a separate
+  `frameID` launch parameter (a running frame counter that never gets
+  reset) seeds the random number generator. Seeding with `accumID`
+  would reuse the same random numbers every frame, giving a static
+  noise pattern that doesn't move with the animated scene.
 
 ## Result
 
