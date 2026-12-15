@@ -23,9 +23,10 @@ int main(int ac, char **av)
     << OWL_TERMINAL_DEFAULT;
   
   std::cout << R"(
-In this sample we show how to use __global__ optixLauchParams instead
-of SBT data to pass data to device program(s). Otherwise this computes
-the same image as sample 1d.
+In this sample we show how to use the __constant__ optixLaunchParams
+(set through an OWLLaunchParams object) instead of SBT data to pass
+data to device program(s). Otherwise this computes the same image as
+sample 1d.
 )";
 
   // ==================================================================
@@ -127,7 +128,7 @@ the same image as sample 1d.
   const std::string outFileName = std::string(CHAPTER_NAME)+".jpg";
   std::cout << "- saving image (via STB) in " << outFileName << "...\n";
   stbi_write_jpg(outFileName.c_str(),fbSize.x,fbSize.y,4,
-                 hostPixels.data(),fbSize.x*sizeof(uint32_t));
+                 hostPixels.data(),/*jpeg quality:*/100);
   
   // ==================================================================
   std::cout << OWL_TERMINAL_LIGHT_BLUE

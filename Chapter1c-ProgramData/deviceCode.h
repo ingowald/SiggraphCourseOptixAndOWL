@@ -27,7 +27,7 @@ struct SomeDummyRawData {
 struct RayGenData {
   int                 someInteger;
   vec3f               somePointOrVector;
-  SomeDummyRawData    aRawUnformattedRegion[31];
+  SomeDummyRawData    aRawUnformattedRegion;
   
   // we're not actually setting this in this sample, yet; this just
   // shows how it can eb declared.

@@ -97,6 +97,9 @@ void SampleViewer::resize(const vec2i &newSize)
       (owl,OWL_FLOAT3,newSize.x*newSize.y,nullptr);
   else 
     owlBufferResize(accumBuffer,newSize.x*newSize.y);
+  // the accum buffer content is no longer valid after a resize, so
+  // restart accumulation
+  accumID = 0;
 }
 
 /*! this function gets called whenever any camera manipulator
@@ -112,6 +115,10 @@ void SampleViewer::key(char key, const vec2i &where)
   switch (key) {
   case ' ': {
     disablePathTracing = !disablePathTracing;
+    std::cout << "path tracing is now "
+              << (disablePathTracing ? "OFF (direct light only)" : "ON") << "\n";
+    // render settings changed - restart accumulation
+    accumID = 0;
   } break;
   default:
     owl::viewer::OWLViewer::key(key,where);
@@ -379,7 +386,7 @@ void SampleViewer::buildSceneGeometry()
       }
       
       mini::DisneyMaterial::SP disney
-        = inputMesh->material->as<mini::DisneyMaterial>();
+        = inputMesh->material ? inputMesh->material->as<mini::DisneyMaterial>() : nullptr;
       if (!disney) {
         // dynamic-cast 'as()' didn't work out, so the model we're
         // currently looking at seems to use a different
@@ -499,20 +506,25 @@ int main(int ac, char **av)
     << OWL_TERMINAL_DEFAULT;
   
   std::cout << R"(
-This sample introduces the concept of optix
-'per-ray-data' (PRD) to communicate between different
-pipeline programs, and how owl offers some convenient
-helpers to make it easier to use this.
+This sample adds an accumulation buffer to the path tracer, so
+successive frames are averaged and the image progressively converges
+whenever the camera stands still.
 )";
 
   vec3f from = vec3f(0.f);
   vec3f at   = vec3f(0.f);
   vec3f up   = vec3f(0.f);
   float fovy = 60.f;
+  // optional: render a given number of frames, save a screenshot of
+  // the last one, and exit (used to generate the README images)
+  std::string screenShotFileName = "";
+  int numFramesForScreenShot = 1;
   std::string sceneFileName = "";
   for (int i=1;i<ac;i++) {
     const std::string arg = av[i];
     if (arg == "--camera") {
+      if (i+9 >= ac)
+        throw std::runtime_error("--camera expects 9 values: from.xyz at.xyz up.xyz");
       from.x = std::stof(av[i+1]);
       from.y = std::stof(av[i+2]);
       from.z = std::stof(av[i+3]);
@@ -524,8 +536,18 @@ helpers to make it easier to use this.
       up.z = std::stof(av[i+9]);
       i += 9;
     } else if (arg == "-fovy") {
+      if (i+1 >= ac)
+        throw std::runtime_error("-fovy expects a value");
       fovy = std::stof(av[i+1]);
       i += 1;
+    } else if (arg == "--screenshot") {
+      if (i+1 >= ac)
+        throw std::runtime_error("--screenshot expects a file name");
+      screenShotFileName = av[++i];
+    } else if (arg == "--frames") {
+      if (i+1 >= ac)
+        throw std::runtime_error("--frames expects a value");
+      numFramesForScreenShot = std::stoi(av[++i]);
     } else if (arg[0] != '-') {
       sceneFileName = arg;
     } else if (arg == "-v0") {
@@ -544,17 +566,9 @@ helpers to make it easier to use this.
 
   // ==================================================================
   if (sceneFileName == "")
-#if WIN32
-      // sceneFileName = "../../data/ls.mini";
-      // sceneFileName = "../../data/peteAndI.mini";
-      // sceneFileName = "../../data/ls.mini";
-      sceneFileName = "../../data/owls.mini";
-#else
-      // sceneFileName = "../data/ls.mini";
-     // sceneFileName = "../data/peteAndI.mini";
-     // sceneFileName = "../data/ls.mini";
-      sceneFileName = "../data/owls.mini";
-#endif
+    // default model. SAMPLES_DATA_DIR gets set by CMake to the
+    // repo's data/ directory, so this works from any working dir
+    sceneFileName = SAMPLES_DATA_DIR "/owls.mini";
 
   std::cout << OWL_TERMINAL_LIGHT_BLUE
             << "\nLoading some input scene (from " << sceneFileName << "):\n"
@@ -597,15 +611,25 @@ helpers to make it easier to use this.
   }
   
   sampleViewer->setCameraOrientation
-    (from,at,up,60.f);
+    (from,at,up,fovy);
   sampleViewer->setWorldScale
     (length(worldBounds.size()));
   
   std::cout << "- starting the viewer...\n";
-  sampleViewer->showAndRun();
+  if (screenShotFileName.empty())
+    sampleViewer->showAndRun();
+  else {
+    // render the requested number of frames, then save the last one
+    int numFramesRendered = 0;
+    sampleViewer->showAndRun([&]() {
+      if (numFramesRendered++ < numFramesForScreenShot) return true;
+      sampleViewer->screenShot(screenShotFileName);
+      return false;
+    });
+  }
   // ==================================================================
   std::cout << OWL_TERMINAL_LIGHT_BLUE
-            << "\nImage saved; sample done; cleaning up:\n"
+            << "\nViewer closed; sample done; cleaning up:\n"
             << OWL_TERMINAL_DEFAULT;
   delete sampleViewer;
 

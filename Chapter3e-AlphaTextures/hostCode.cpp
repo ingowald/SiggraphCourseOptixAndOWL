@@ -335,7 +335,7 @@ void SampleViewer::buildSceneGeometry()
       }
       
       mini::DisneyMaterial::SP disney
-        = inputMesh->material->as<mini::DisneyMaterial>();
+        = inputMesh->material ? inputMesh->material->as<mini::DisneyMaterial>() : nullptr;
       if (!disney) {
         // dynamic-cast 'as()' didn't work out, so the model we're
         // currently looking at seems to use a different
@@ -413,13 +413,13 @@ void SampleViewer::key(char key, const vec2i &where)
   } break;
   case ' ': {
     alphaTextureMode = (alphaTextureMode+1)%3;
-    std::cout << "seeing alpha texture mode to '"
+    std::cout << "setting alpha texture mode to '"
               << alphaTextureModeDescription[alphaTextureMode] << "'\n";
     break;
   }
   case '\\': {
     alphaTextureMode = (alphaTextureMode+2)%3;
-    std::cout << "seeing alpha texture mode to '"
+    std::cout << "setting alpha texture mode to '"
               << alphaTextureModeDescription[alphaTextureMode] << "'\n";
     break;
   }
@@ -496,7 +496,10 @@ void SampleViewer::render()
     // OWLViewer::fbPointer is in managed memory, so readable on host
     stbi_flip_vertically_on_write(true);
     stbi_write_jpg(outFileName.c_str(),fbSize.x,fbSize.y,4,
-                   fbPointer,fbSize.x*sizeof(uint32_t));
+                   fbPointer,/*jpeg quality:*/100);
+    // the flip flag is global in stb; reset it so it does not also
+    // flip other image writes (like the viewer's screenShot())
+    stbi_flip_vertically_on_write(false);
     std::cout << "- done saving; now back to interactive rendering...\n";
   }
 }
@@ -525,20 +528,26 @@ int main(int ac, char **av)
     << OWL_TERMINAL_DEFAULT;
   
   std::cout << R"(
-This sample introduces the concept of optix
-'per-ray-data' (PRD) to communicate between different
-pipeline programs, and how owl offers some convenient
-helpers to make it easier to use this.
+This sample evaluates the alpha channel of textures in any-hit
+programs, to have both primary and shadow rays pass through
+transparent parts of textured surfaces (eg, leaves). Press space or
+'\' to cycle through different ways of handling alpha.
 )";
 
   vec3f from = vec3f(0.f);
   vec3f at   = vec3f(0.f);
   vec3f up   = vec3f(0.f);
   float fovy = 60.f;
+  // optional: render a given number of frames, save a screenshot of
+  // the last one, and exit (used to generate the README images)
+  std::string screenShotFileName = "";
+  int numFramesForScreenShot = 1;
   std::string sceneFileName = "";
   for (int i=1;i<ac;i++) {
     const std::string arg = av[i];
     if (arg == "--camera") {
+      if (i+9 >= ac)
+        throw std::runtime_error("--camera expects 9 values: from.xyz at.xyz up.xyz");
       from.x = std::stof(av[i+1]);
       from.y = std::stof(av[i+2]);
       from.z = std::stof(av[i+3]);
@@ -550,8 +559,18 @@ helpers to make it easier to use this.
       up.z = std::stof(av[i+9]);
       i += 9;
     } else if (arg == "-fovy") {
+      if (i+1 >= ac)
+        throw std::runtime_error("-fovy expects a value");
       fovy = std::stof(av[i+1]);
       i += 1;
+    } else if (arg == "--screenshot") {
+      if (i+1 >= ac)
+        throw std::runtime_error("--screenshot expects a file name");
+      screenShotFileName = av[++i];
+    } else if (arg == "--frames") {
+      if (i+1 >= ac)
+        throw std::runtime_error("--frames expects a value");
+      numFramesForScreenShot = std::stoi(av[++i]);
     } else if (arg[0] != '-') {
       sceneFileName = arg;
     } else if (arg == "-v0") {
@@ -570,22 +589,29 @@ helpers to make it easier to use this.
 
   // ==================================================================
   if (sceneFileName == "")
-#if WIN32
-      sceneFileName = "../../data/ls.mini";
-  // sceneFileName = "../../data/peteAndI.mini";
-  // sceneFileName = "../../data/ls.mini";
-  // sceneFileName = "../../data/owls.mini";
-#else
-      sceneFileName = "../data/ls.mini";
-  // sceneFileName = "../data/peteAndI.mini";
-  // sceneFileName = "../data/ls.mini";
-  // sceneFileName = "../data/owls.mini";
-#endif
+    // default model. SAMPLES_DATA_DIR gets set by CMake to the
+    // repo's data/ directory, so this works from any working dir
+    sceneFileName = SAMPLES_DATA_DIR "/ls.mini";
   
   std::cout << OWL_TERMINAL_LIGHT_BLUE
             << "\nLoading some input scene (from " << sceneFileName << "):\n"
             << OWL_TERMINAL_DEFAULT;
-  mini::Scene::SP scene = mini::Scene::load(sceneFileName);
+  mini::Scene::SP scene;
+  try {
+    scene = mini::Scene::load(sceneFileName);
+  } catch (const std::exception &e) {
+    std::cout << OWL_TERMINAL_RED
+              << "could not load model '" << sceneFileName << "': "
+              << e.what() << OWL_TERMINAL_DEFAULT << "\n";
+    std::cout << "for this sample, best use the PBRT landscape scene;\n";
+    std::cout << "download it (in mini format) from this link:\n";
+    std::cout << OWL_TERMINAL_GREEN;
+    std::cout << "https://drive.google.com/file/d/1_opB0ZAS8jDRBRVJXBFbfDbZ5praXAsb/view?usp=sharing\n";
+    std::cout << OWL_TERMINAL_DEFAULT;
+    std::cout << "then save it as " SAMPLES_DATA_DIR "/ls.mini\n";
+    std::cout << "or pass the path to some other .mini file on the command line.\n";
+    exit(1);
+  }
   std::cout << "done loading scene, found: " << std::endl;
   std::cout << "- num instances: " << scene->instances.size() << std::endl;
   box3f worldBounds;
@@ -627,7 +653,7 @@ helpers to make it easier to use this.
       std::cout << "*******************************************************\n";
       std::cout << OWL_TERMINAL_DEFAULT;
       std::cout << "(press enter to proceed)\n";
-      while(std::cin.get() != '\n');
+      for (int c = std::cin.get(); c != '\n' && c != EOF; c = std::cin.get());
     } else {
       std::cout << OWL_TERMINAL_RED;
       std::cout << "*******************************************************\n";
@@ -640,7 +666,7 @@ helpers to make it easier to use this.
       std::cout << "*******************************************************\n";
       std::cout << OWL_TERMINAL_DEFAULT;
       std::cout << "(press enter to proceed)\n";
-      while(std::cin.get() != '\n');
+      for (int c = std::cin.get(); c != '\n' && c != EOF; c = std::cin.get());
       up = {0.f,1.f,0.f};
       at = worldBounds.center();
       vec3f diag = worldBounds.size();
@@ -649,15 +675,25 @@ helpers to make it easier to use this.
   }
   
   sampleViewer->setCameraOrientation
-    (from,at,up,60.f);
+    (from,at,up,fovy);
   sampleViewer->setWorldScale
     (length(worldBounds.size()));
   
   std::cout << "- starting the viewer...\n";
-  sampleViewer->showAndRun();
+  if (screenShotFileName.empty())
+    sampleViewer->showAndRun();
+  else {
+    // render the requested number of frames, then save the last one
+    int numFramesRendered = 0;
+    sampleViewer->showAndRun([&]() {
+      if (numFramesRendered++ < numFramesForScreenShot) return true;
+      sampleViewer->screenShot(screenShotFileName);
+      return false;
+    });
+  }
   // ==================================================================
   std::cout << OWL_TERMINAL_LIGHT_BLUE
-            << "\nImage saved; sample done; cleaning up:\n"
+            << "\nViewer closed; sample done; cleaning up:\n"
             << OWL_TERMINAL_DEFAULT;
   delete sampleViewer;
 

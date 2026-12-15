@@ -15,6 +15,8 @@ project(${chapter_name} LANGUAGES CXX CUDA)
 if (NOT(TARGET owl::owl))
   add_subdirectory(../submodules/owl builddir-owl EXCLUDE_FROM_ALL)
 endif()
+# shared settings: prefer system GLFW, location of data/ directory
+include(${CMAKE_CURRENT_LIST_DIR}/../cmake/samplesCommon.cmake)
 if(NOT(TARGET owlGLFWViewer))
   # interactive viewer base
   add_subdirectory(../submodules/glfwViewer builddir-glfwViewer EXCLUDE_FROM_ALL)
@@ -52,4 +54,6 @@ target_link_libraries(c${chapter_number}-${chapter_topic}
 )
 target_compile_definitions(c${chapter_number}-${chapter_topic}
   PRIVATE
-  -DCHAPTER_NAME=\"${chapter_name}\")
+  -DCHAPTER_NAME=\"${chapter_name}\"
+  # where to look for the default model(s)
+  -DSAMPLES_DATA_DIR=\"${SAMPLES_DATA_DIR}\")

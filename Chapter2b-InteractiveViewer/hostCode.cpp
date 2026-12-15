@@ -288,7 +288,10 @@ void SampleViewer::render()
     // OWLViewer::fbPointer is in managed memory, so readable on host
     stbi_flip_vertically_on_write(true);
     stbi_write_jpg(outFileName.c_str(),fbSize.x,fbSize.y,4,
-                   fbPointer,fbSize.x*sizeof(uint32_t));
+                   fbPointer,/*jpeg quality:*/100);
+    // the flip flag is global in stb; reset it so it does not also
+    // flip other image writes (like the viewer's screenShot())
+    stbi_flip_vertically_on_write(false);
     std::cout << "- done saving; now back to interactive rendering...\n";
   }
 }
@@ -319,12 +322,30 @@ int main(int ac, char **av)
   std::cout << R"(
 This sample extends the previous samples to use an interactive
 3D Viewer (based on the glfwViewer external submodule). This
-now only shows how to apply per-frame changes (like camera
+not only shows how to apply per-frame changes (like camera
 or frame buffer) outside the SBT (using LaunchParams), but also
 introduces a better camera model (and in particular, automatic
 camera pose initialization) that we will need when loading
 more interesting content in the coming samples.
 )";
+
+  // optional: render a given number of frames, save a screenshot of
+  // the last one, and exit (used to generate the README images)
+  std::string screenShotFileName = "";
+  int numFramesForScreenShot = 1;
+  for (int i=1;i<ac;i++) {
+    const std::string arg = av[i];
+    if (arg == "--screenshot") {
+      if (i+1 >= ac)
+        throw std::runtime_error("--screenshot expects a file name");
+      screenShotFileName = av[++i];
+    } else if (arg == "--frames") {
+      if (i+1 >= ac)
+        throw std::runtime_error("--frames expects a value");
+      numFramesForScreenShot = std::stoi(av[++i]);
+    } else
+      throw std::runtime_error("un-recognized cmdline arg '"+arg+"'");
+  }
 
   std::cout << "- creating viewer (and letting it initialize itself)...\n";
   SampleViewer *sampleViewer = new SampleViewer;
@@ -357,10 +378,20 @@ more interesting content in the coming samples.
                                      
   
   std::cout << "- starting the viewer...\n";
-  sampleViewer->showAndRun();
+  if (screenShotFileName.empty())
+    sampleViewer->showAndRun();
+  else {
+    // render the requested number of frames, then save the last one
+    int numFramesRendered = 0;
+    sampleViewer->showAndRun([&]() {
+      if (numFramesRendered++ < numFramesForScreenShot) return true;
+      sampleViewer->screenShot(screenShotFileName);
+      return false;
+    });
+  }
   // ==================================================================
   std::cout << OWL_TERMINAL_LIGHT_BLUE
-            << "\nImage saved; sample done; cleaning up:\n"
+            << "\nViewer closed; sample done; cleaning up:\n"
             << OWL_TERMINAL_DEFAULT;
   delete sampleViewer;
 

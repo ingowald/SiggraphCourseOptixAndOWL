@@ -39,7 +39,7 @@ OPTIX_CLOSEST_HIT_PROGRAM(TrianglesCH)()
 #if 0
   // "geom ID" shading - color primarily from object, no matter which
   // instnace of it it we hit.
-  int geomID = optixGetSBTOffset();
+  int geomID = optixGetSbtGASIndex();
   vec3f baseColor
     = 0.2f*owl::randomColor(primID)
     + 0.8f*owl::randomColor(geomID);
@@ -71,8 +71,8 @@ OPTIX_RAYGEN_PROGRAM(renderTestFrame)()
   float u = (pixel.x+.5f) / fb.size.x;
   float v = (pixel.y+.5f) / fb.size.y;
 
-  // hard-coded camera for a camera at y=-2, and a 2x2 sized image
-  // plane around the origin (ie, from x=-1,z=-1 to x=+1,z=+1)
+  // compute a primary ray through this pixel, using the camera that
+  // the host set in the launch params
   auto camera = optixLaunchParams.camera;
   vec3f rayOrigin
     = camera.position;

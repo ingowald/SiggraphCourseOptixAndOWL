@@ -23,10 +23,11 @@ int main(int ac, char **av)
     << OWL_TERMINAL_DEFAULT;
   
   std::cout << R"(
-In this sample we'll create our first device buffer to hold a frame
-buffer in, we'll change out raygen value to actually render a simple
-test frame into this frame buffer, and show how to get these pixels
-back on the host (where we'll save it to disk).
+In this sample we trace our first rays: we create a triangle mesh
+geometry (a hard-coded box), build a BLAS and TLAS for it, add a
+closest-hit and a miss program, and have the raygen program trace one
+ray per pixel through a hard-coded camera. The resulting image is
+saved to disk.
 )";
 
   // ==================================================================
@@ -209,9 +210,9 @@ back on the host (where we'll save it to disk).
 
   // ------------------------------------------------------------------
   std::cout << "- creating a buffer to store the frame in...\n";
-  // let's do a 1024^2 image. Note this is intentionally square
-  // because the trival hardcoded 'camera' that this samples' raygen
-  // program uses can't do aspect ration, yet
+  // let's do a 1600x1200 image. Note this has to be 4:3 because the
+  // hardcoded camera in this sample's raygen program assumes that
+  // aspect ratio
   vec2i fbSize = vec2i(1600,1200);
   OWLBuffer fb = owlDeviceBufferCreate(owl,OWL_INT,fbSize.x*fbSize.y,
                                        /* no host data to upload */
@@ -247,7 +248,7 @@ back on the host (where we'll save it to disk).
   std::cout << "- saving image (via STB) in " << outFileName << "...\n";
   stbi_flip_vertically_on_write(true);
   stbi_write_jpg(outFileName.c_str(),fbSize.x,fbSize.y,4,
-                 hostPixels.data(),fbSize.x*sizeof(uint32_t));
+                 hostPixels.data(),/*jpeg quality:*/100);
   
   // ==================================================================
   std::cout << OWL_TERMINAL_LIGHT_BLUE

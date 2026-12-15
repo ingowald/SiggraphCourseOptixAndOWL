@@ -320,8 +320,8 @@ OPTIX_RAYGEN_PROGRAM(renderFrame)()
   float u = (pixel.x+rng()) / fb.size.x;
   float v = (pixel.y+rng()) / fb.size.y;
 
-  // hard-coded camera for a camera at y=-2, and a 2x2 sized image
-  // plane around the origin (ie, from x=-1,z=-1 to x=+1,z=+1)
+  // compute a primary ray through this pixel, using the camera that
+  // the host set in the launch params
   auto camera = lp.camera;
   vec3f rayOrigin
     = camera.position;
@@ -369,7 +369,7 @@ OPTIX_RAYGEN_PROGRAM(renderFrame)()
       event.incoming.P   = prd.hit.position;// NOT offset from surface yet
       event.incoming.dir = ray.direction;
 
-      bool valid;
+      bool valid = false;
       switch(prd.material.type) {
       case METAL: {
         auto material = ((Metal *)prd.material.buffer)[prd.material.index];
@@ -392,7 +392,8 @@ OPTIX_RAYGEN_PROGRAM(renderFrame)()
       
       // get normal from the PRD, normalize, and face-forward it
       vec3f Ngff = normalize(event.incoming.N);
-      if (dot(Ngff,rayDirection) > 0.f)
+      // (face-forward against the *current* ray, not the primary one)
+      if (dot(Ngff,event.incoming.dir) > 0.f)
         Ngff = -Ngff;
       float epsilon = 1e-5f*reduce_max(abs(event.incoming.P));
 

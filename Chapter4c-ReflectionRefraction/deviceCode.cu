@@ -79,7 +79,7 @@ OPTIX_CLOSEST_HIT_PROGRAM(Triangles_CH_RegularRays)()
       +           uv.y  * self.texcoords[triangle.z];
   }
   if (self.colorTexture) {
-    // use plain cuda tex3D<>():
+    // use plain cuda tex2D<>():
     float4 textureColor = tex2D<float4>(self.colorTexture,tc.x,tc.y);
     // for now, ignore alpha component - we'll deal with this in next
     // sample. 
@@ -373,8 +373,8 @@ OPTIX_RAYGEN_PROGRAM(renderFrame)()
   float u = (pixel.x+rng()) / fb.size.x;
   float v = (pixel.y+rng()) / fb.size.y;
 
-  // hard-coded camera for a camera at y=-2, and a 2x2 sized image
-  // plane around the origin (ie, from x=-1,z=-1 to x=+1,z=+1)
+  // compute a primary ray through this pixel, using the camera that
+  // the host set in the launch params
   auto camera = lp.camera;
   vec3f rayOrigin
     = camera.position;
@@ -437,7 +437,8 @@ OPTIX_RAYGEN_PROGRAM(renderFrame)()
       
       // get normal from the PRD, normalize, and face-forward it
       vec3f Ngff = normalize(event.incoming.N);
-      if (dot(Ngff,rayDirection) > 0.f)
+      // (face-forward against the *current* ray, not the primary one)
+      if (dot(Ngff,event.incoming.dir) > 0.f)
         Ngff = -Ngff;
       float epsilon = 1e-6f*reduce_max(abs(event.incoming.P));
 
@@ -458,6 +459,14 @@ OPTIX_RAYGEN_PROGRAM(renderFrame)()
             radiance += lightTerm;
         }
       }
+
+#if FOR_ILLUSTRATION_ONLY
+      // allows for showing how image looks _without_ taking secondary
+      // illumination into account (toggled with space): stop at the
+      // first diffuse surface, after its direct lighting
+      if (lp.disablePathTracing && !wasSpecular)
+        break;
+#endif
 
       // ==================================================================
       // THIRD (for this sample): sample the 'brdf' (only diffuse for

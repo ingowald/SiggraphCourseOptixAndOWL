@@ -43,7 +43,7 @@ OPTIX_RAYGEN_PROGRAM(helloOWL)()
          rgData.somePointOrVector.y,
          rgData.somePointOrVector.z);
   printf(" - aRawUnformattedRegion: %s\n",
-         (const char *)&rgData.aRawUnformattedRegion[0]);
+         (const char *)&rgData.aRawUnformattedRegion);
   printf("   (note _we_ knew that that data passed by the app\n");
   printf("    was actually a string, even through OWL didn't)\n");
   printf(" - someDummyPointerToABuffer: %p\n",

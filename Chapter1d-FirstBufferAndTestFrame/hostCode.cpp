@@ -122,7 +122,7 @@ back on the host (where we'll save it to disk).
   const std::string outFileName = std::string(CHAPTER_NAME)+".jpg";
   std::cout << "- saving image (via STB) in " << outFileName << "...\n";
   stbi_write_jpg(outFileName.c_str(),fbSize.x,fbSize.y,4,
-                 hostPixels.data(),fbSize.x*sizeof(uint32_t));
+                 hostPixels.data(),/*jpeg quality:*/100);
   
   // ==================================================================
   std::cout << OWL_TERMINAL_LIGHT_BLUE

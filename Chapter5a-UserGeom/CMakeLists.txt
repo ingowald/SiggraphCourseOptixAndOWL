@@ -15,6 +15,8 @@ project(${chapter_name} LANGUAGES CXX CUDA)
 if (NOT(TARGET owl::owl))
   add_subdirectory(../submodules/owl builddir-owl EXCLUDE_FROM_ALL)
 endif()
+# shared settings: prefer system GLFW, location of data/ directory
+include(${CMAKE_CURRENT_LIST_DIR}/../cmake/samplesCommon.cmake)
 if(NOT(TARGET owlGLFWViewer))
   # interactive viewer base
   add_subdirectory(../submodules/glfwViewer builddir-glfwViewer EXCLUDE_FROM_ALL)
