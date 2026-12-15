@@ -8,7 +8,8 @@ their own PRD and their own closest-hit and any-hit programs.
 1. `owlContextSetRayTypeCount(owl,2)`
 2. use `owl::RayT<0,2>` / `owl::RayT<1,2>` for the two ray types
 3. give each ray type its own PRD struct
-4. set CH and AH programs per ray type; the shadow ray's AH marks the ray occluded and calls `optixTerminateRay()`
+4. set CH and AH programs per ray type; the shadow ray's AH marks the
+   ray occluded and calls `optixTerminateRay()`
 
 ## What's new relative to 3b
 
@@ -20,10 +21,10 @@ their own PRD and their own closest-hit and any-hit programs.
     `owlGeomTypeSetAnyHit(gt, rayType, ...)`
   - the `enableShadows` toggle from 3b is removed
 - **Device**:
-  - `typedef owl::RayT<0,2> RegularRay; typedef owl::RayT<1,2>
-    ShadowRay;`. With two ray types in the SBT, every trace *must* use
-    a ray type that knows there are two types. A plain `owl::Ray`
-    (which assumes one ray type) would index the SBT incorrectly.
+  - `typedef owl::RayT<0,2> RegularRay; typedef owl::RayT<1,2> ShadowRay;`.
+    With two ray types in the SBT, every trace *must* use a ray type
+    that knows there are two types. A plain `owl::Ray` (which assumes
+    one ray type) would index the SBT incorrectly.
   - separate PRDs: `RegularRayPRD` (as before, minus `isShadowRay`)
     and `ShadowRayPRD { bool isOccluded; }`
   - `Triangles_AH_ShadowRays`: marks the ray as occluded and calls

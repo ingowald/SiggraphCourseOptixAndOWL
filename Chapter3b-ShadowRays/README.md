@@ -6,8 +6,10 @@ every visible surface point to it.
 ## Recipe: from step 3a to this step
 
 1. add `isShadowRay` and the world-space `hit.position` to the PRD
-2. in CH, compute world-space vertices, normal, and hit position. Early-out for shadow rays
-3. in raygen, face-forward the normal, offset the hit point, trace a shadow ray toward the light, and shade
+2. in CH, compute world-space vertices, normal, and hit position.
+   Early-out for shadow rays
+3. in raygen, face-forward the normal, offset the hit point, trace a
+   shadow ray toward the light, and shade
 4. add an `enableShadows` launch param, toggled with space
 
 ## What's new relative to 3a

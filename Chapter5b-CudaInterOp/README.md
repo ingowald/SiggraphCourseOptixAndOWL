@@ -9,13 +9,16 @@ rebuilding the accels and the SBT.
 1. the host code is now a `.cu` file, not `.cpp`
 2. keep the OWL buffer handles for sphere positions and materials
 3. add CUDA kernels that animate those every frame
-4. after animating: rebuild the accels (`owlGroupBuildAccel()`) and the SBT (`owlBuildSBT()`)
-5. reset accumulation every frame, and seed the random numbers with a separate, never-reset `frameID`
+4. after animating: rebuild the accels (`owlGroupBuildAccel()`) and
+   the SBT (`owlBuildSBT()`)
+5. reset accumulation every frame, and seed the random numbers with a
+   separate, never-reset `frameID`
 
 ## What's new relative to 5a
 
-- **`hostCode.cpp` becomes `hostCode.cu`** so the host file can contain
-  (and launch) CUDA kernels. CMake picks it up as a CUDA source.
+- **`hostCode.cpp` becomes `hostCode.cu`** so the host file can
+  contain (and launch) CUDA kernels. CMake picks it up as a CUDA
+  source.
 - **Host**:
   - generates two random material configurations per sphere, and
     uploads both with plain `cudaMalloc`/`cudaMemcpy` (freed again in

@@ -1,17 +1,20 @@
 # Step 1e: OptiX "Globals" and OWL "Launch Params"
 
-Renders exactly the same image as 1d. The difference is that the
-frame buffer is passed through per-launch **launch params** (OptiX
-"globals" in constant memory) instead of raygen program data in the
-SBT.
+Renders exactly the same image as 1d. The difference is that the frame
+buffer is passed through per-launch **launch params** (OptiX "globals"
+in constant memory) instead of raygen program data in the SBT.
 
 ## Recipe: from step 1d to this step
 
-1. add `__constant__ OptixGlobals optixLaunchParams;`. Mention that this name is *required*
-2. device code: the raygen stays the same, but it reads `optixLaunchParams` instead of its SBT program data
-3. create the launch params the same way as the raygen's vars, just without a module and entry point
+1. add `__constant__ OptixGlobals optixLaunchParams;`. Mention that
+   this name is *required*
+2. device code: the raygen stays the same, but it reads
+   `optixLaunchParams` instead of its SBT program data
+3. create the launch params the same way as the raygen's vars, just
+   without a module and entry point
 4. all `owlRayGenSet*()` calls become `owlParamsSet*()`
-5. `owlRayGenLaunch2D()` becomes `owlLaunch2D(rg,w,h,lp)` (no 'Params' in the name). This is the preferred and recommended way to launch
+5. `owlRayGenLaunch2D()` becomes `owlLaunch2D(rg,w,h,lp)` (no 'Params'
+   in the name). This is the preferred and recommended way to launch
 
 ## What's new relative to 1d
 

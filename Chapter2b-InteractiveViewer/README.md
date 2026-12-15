@@ -1,15 +1,21 @@
 # Step 2b: Interactive Viewer
 
-Same scene as 2a, now in an interactive window with a real camera
-that you can move with the mouse.
+Same scene as 2a, now in an interactive window with a real camera that
+you can move with the mouse.
 
 ## Recipe: from step 2a to this step
 
 1. derive the sample from the `OWLViewer` base class
-2. separate pipeline setup (`buildPipeline()`) from scene setup (`buildSceneGeometry()`)
-3. use `OWLViewer::fbPointer` and `OWLViewer::fbSize`. These are CUDA managed memory, so we don't need our own frame buffer any more. Note `fb` is now a *pointer*, not a *buffer*, so the launch-param var type changes to `OWL_RAW_POINTER`
-4. get the camera from the viewer (origin, lower-left, horizontal, vertical)
-5. add the camera to the launch params, and set it in `render()` every frame
+2. separate pipeline setup (`buildPipeline()`) from scene setup
+   (`buildSceneGeometry()`)
+3. use `OWLViewer::fbPointer` and `OWLViewer::fbSize`. These are CUDA
+   managed memory, so we don't need our own frame buffer any more.
+   Note `fb` is now a *pointer*, not a *buffer*, so the launch-param
+   var type changes to `OWL_RAW_POINTER`
+4. get the camera from the viewer (origin, lower-left, horizontal,
+   vertical)
+5. add the camera to the launch params, and set it in `render()` every
+   frame
 
 ## What's new relative to 2a
 

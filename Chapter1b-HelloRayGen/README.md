@@ -6,10 +6,12 @@ that prints "Hello OWL (from device!)" from launch index (0,0).
 ## Recipe: from step 1a to this step
 
 1. add `CUDA` to the languages in `project()`
-2. use `embed_ptx()` to compile `deviceCode.cu` and embed the PTX. Explain the naming: `deviceCode.cu` becomes `deviceCode_ptx[]`
+2. use `embed_ptx()` to compile `deviceCode.cu` and embed the PTX.
+   Explain the naming: `deviceCode.cu` becomes `deviceCode_ptx[]`
 3. create a module from the embedded PTX
 4. create the raygen program
-5. build the programs, the pipeline, *and* the SBT (the raygen is in the SBT, too)
+5. build the programs, the pipeline, *and* the SBT (the raygen is in
+   the SBT, too)
 6. launch the raygen
 
 ## What's new relative to 1a
@@ -30,9 +32,9 @@ that prints "Hello OWL (from device!)" from launch index (0,0).
      embedded PTX
   2. `owlRayGenCreate(owl, mod, "helloOWL", 0, nullptr, 0)`: a raygen
      program object (no program data yet)
-  3. `owlBuildPrograms()`, `owlBuildPipeline()`, `owlBuildSBT()`.
-     Even with no geometry, the raygen record lives in the SBT, so the
-     SBT has to be built.
+  3. `owlBuildPrograms()`, `owlBuildPipeline()`, `owlBuildSBT()`. Even
+     with no geometry, the raygen record lives in the SBT, so the SBT
+     has to be built.
   4. `owlRayGenLaunch2D(rg, 100, 100)`: launch
   5. release the raygen and module, then destroy the context
 

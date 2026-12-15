@@ -6,7 +6,8 @@ using the `miniScene` library.
 ## Recipe: from step 2b to this step
 
 1. include and load a miniScene
-2. replace the hard-coded triangle mesh with one geom per miniScene mesh
+2. replace the hard-coded triangle mesh with one geom per miniScene
+   mesh
 3. update the camera to the miniScene's bounds
 
 ## What's new relative to 2b
@@ -19,10 +20,9 @@ using the `miniScene` library.
   the command line.
 - **Building geometry from the scene**: for now the sample takes only
   the **first instance's object** (and ignores that instance's
-  transform). It creates one OWL triangles geom per
-  `mini::Mesh` in that object, and puts all of these geoms into a
-  single BLAS. Scenes with more than one instance are rejected; step
-  2e adds instancing.
+  transform). It creates one OWL triangles geom per `mini::Mesh` in
+  that object, and puts all of these geoms into a single BLAS. Scenes
+  with more than one instance are rejected; step 2e adds instancing.
 - **Buffer lifetime**: vertex and index buffers are released right
   after they're assigned. The geom keeps its own reference.
 - **Camera**: an automatic camera derived from the scene's bounding

@@ -1,8 +1,8 @@
 # Step 2d: Simple Shading
 
 Adds **per-geometry program data** to the triangles geometry type, so
-that the closest-hit program can look up the triangle it hit and
-shade it.
+that the closest-hit program can look up the triangle it hit and shade
+it.
 
 ## Recipe: from step 2c to this step
 

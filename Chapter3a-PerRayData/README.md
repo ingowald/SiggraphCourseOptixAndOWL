@@ -6,7 +6,8 @@ which does all the shading in one place.
 
 ## Recipe: from step 2e to this step
 
-1. define a per-ray data struct; raygen passes it to `traceRay()`, CH fills it via `getPRD<>()`
+1. define a per-ray data struct; raygen passes it to `traceRay()`, CH
+   fills it via `getPRD<>()`
 2. remove the miss program
 3. move all shading to the end of the raygen program
 

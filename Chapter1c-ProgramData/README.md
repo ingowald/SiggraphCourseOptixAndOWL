@@ -6,7 +6,8 @@ sets it from the host, and prints it from the device.
 ## Recipe: from step 1b to this step
 
 1. use the `owl::common` namespace (for `vec3f` etc)
-2. add a header file that's included by both host and device code. `owl/owl.h` can be included in both
+2. add a header file that's included by both host and device code.
+   `owl/owl.h` can be included in both
 3. add the `RayGenData` struct
 4. describe its members with `OWLVarDecl`s
 5. set the values with `owlRayGenSet*()` *before* building the SBT

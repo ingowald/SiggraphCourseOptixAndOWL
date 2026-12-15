@@ -8,18 +8,22 @@ The result is saved as `Chapter2a_FirstGeometry.jpg`.
 ## Recipe: from step 1e to this step
 
 1. add an `OWL_GROUP` `world` to the launch params
-2. create a miss program, and a triangles geometry type with a closest-hit program
+2. create a miss program, and a triangles geometry type with a
+   closest-hit program
 3. build programs and pipeline *after* all types and programs exist
-4. create the geometry: vertex and index buffers, `owlTrianglesSetVertices/Indices()`
-5. build the BLAS (`owlTrianglesGeomGroupCreate`) and the TLAS (`owlInstanceGroupCreate`), then set `world`
-6. in raygen, generate a camera ray and call `owl::traceRay()`. CH and miss write the pixels
+4. create the geometry: vertex and index buffers,
+   `owlTrianglesSetVertices/Indices()`
+5. build the BLAS (`owlTrianglesGeomGroupCreate`) and the TLAS
+   (`owlInstanceGroupCreate`), then set `world`
+6. in raygen, generate a camera ray and call `owl::traceRay()`. CH and
+   miss write the pixels
 
 ## What's new relative to 1e
 
-- **Geometry type**: `owlGeomTypeCreate(owl, OWL_GEOM_TRIANGLES,
-  sizeof(TrianglesGeomData), ...)`, with no geometry data yet, plus a
-  closest-hit program attached via `owlGeomTypeSetClosestHit(gt, 0,
-  mod, "TrianglesCH")`.
+- **Geometry type**:
+  `owlGeomTypeCreate(owl, OWL_GEOM_TRIANGLES, sizeof(TrianglesGeomData), ...)`,
+  with no geometry data yet, plus a closest-hit program attached via
+  `owlGeomTypeSetClosestHit(gt, 0, mod, "TrianglesCH")`.
 - **Miss program**: `owlMissProgCreate()`. It writes the (white)
   background color for rays that hit nothing.
 - **Geometry and accels**:

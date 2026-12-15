@@ -6,9 +6,11 @@ toward the directional light at every bounce.
 
 ## Recipe: from step 3e to this step
 
-1. add a random number generator, seeded per pixel and per frame (`frameID`)
+1. add a random number generator, seeded per pixel and per frame
+   (`frameID`)
 2. jitter the primary ray within the pixel
-3. turn raygen's shading into a path loop: direct light with a shadow ray, then a random diffuse bounce
+3. turn raygen's shading into a path loop: direct light with a shadow
+   ray, then a random diffuse bounce
 4. add environment light for escaping paths, and a bounce limit
 
 ## What's new relative to 3e

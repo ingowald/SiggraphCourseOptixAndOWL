@@ -5,10 +5,12 @@ smooth **shading normals**.
 
 ## Recipe: from step 4b to this step
 
-1. add `ior` and a `normals` buffer to the geom data; set `ior` from dielectric/transmissive materials
+1. add `ior` and a `normals` buffer to the geom data; set `ior` from
+   dielectric/transmissive materials
 2. interpolate shading normals in CH
 3. let shadow rays pass through glass in the shadow AH
-4. replace the diffuse bounce with `Lambertian`/`Dielectric` scatter functions, and track diffuse and specular bounces separately
+4. replace the diffuse bounce with `Lambertian`/`Dielectric` scatter
+   functions, and track diffuse and specular bounces separately
 
 ## What's new relative to 4b
 
@@ -23,7 +25,8 @@ smooth **shading normals**.
   `ior` on in the PRD.
 - **Shadow-ray any-hit**: hits on glass (`ior != 1`) are ignored, so
   glass doesn't cast shadows in this simple model.
-- **Raygen** uses "Ray Tracing in One Weekend"-style scatter functions:
+- **Raygen** uses "Ray Tracing in One Weekend"-style scatter
+  functions:
   - `Lambertian::scatter()`: cosine-weighted diffuse bounce
   - `Dielectric::scatter()`: reflects or refracts, chosen by a
     Schlick-Fresnel coin flip; total internal reflection is handled

@@ -22,8 +22,8 @@ as `Chapter1d_FirstBufferAndTestFrame.jpg`.
   assigns it. OWL translates the `OWLBuffer` handle into that buffer's
   device address in the SBT (the `OWL_BUFPTR` var type).
 - **Raygen**: launched with the frame buffer's dimensions
-  (`owlRayGenLaunch2D(rg, fbSize.x, fbSize.y)`). Each thread
-  computes an RGBA8 test-pattern value for its pixel and writes it.
+  (`owlRayGenLaunch2D(rg, fbSize.x, fbSize.y)`). Each thread computes
+  an RGBA8 test-pattern value for its pixel and writes it.
 - **Downloading results**: `owlBufferGetPointer(fb, 0)` returns the
   device pointer, and a plain `cudaMemcpy()` copies the pixels to the
   host. OWL and CUDA interoperate directly.

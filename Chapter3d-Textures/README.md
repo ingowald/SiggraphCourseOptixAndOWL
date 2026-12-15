@@ -5,7 +5,9 @@ textures.
 
 ## Recipe: from step 3c to this step
 
-1. create a texture loader: get the mini material, read its `colorTexture`, and create an OWL texture from it (or `{}` if none is set)
+1. create a texture loader: get the mini material, read its
+   `colorTexture`, and create an OWL texture from it (or `{}` if none
+   is set)
 2. add a `cudaTextureObject_t` to the device-side `TrianglesGeomData`
 3. declare an `OWL_TEXTURE` var for it
 4. `owlGeomSetTexture()` the loaded texture
@@ -24,8 +26,8 @@ textures.
     meshes share it.
   - For each mesh: uploads the texcoords (if any), reads the
     `mini::DisneyMaterial`'s `baseColor`, and sets the texture with
-    `owlGeomSetTexture()`. A null `OWLTexture` is valid and shows up on
-    the device as texture object `0`. Meshes with other (or no)
+    `owlGeomSetTexture()`. A null `OWLTexture` is valid and shows up
+    on the device as texture object `0`. Meshes with other (or no)
     material types fall back to gray.
 - **Device**: if the geom has a texture, the closest-hit program
   interpolates the texcoords and samples it with plain CUDA

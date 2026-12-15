@@ -6,7 +6,8 @@ intersection programs instead of built-in triangles.
 
 ## Recipe: from step 4c to this step
 
-1. for this sample we use only one ray type; there are no light sources, so no shadow rays
+1. for this sample we use only one ray type; there are no light
+   sources, so no shadow rays
 2. change the geom type to `OWL_GEOM_USER`
 3. create the group with `owl`***`User`***`GeomGroupCreate()`
 4. write and set the intersection program
@@ -31,9 +32,9 @@ only **one ray type** again.
 - **One geom per material type** (lambertian, metal, dielectric). Each
   geom holds an array of spheres (`owlGeomSetPrimCount()` must be set
   for user geoms!) plus a parallel array of materials. The material
-  array is passed as an untyped `void*` together with a
-  `materialType` tag, and the raygen program casts it to the right
-  type. Struct buffers use `OWL_USER_TYPE(T)`.
+  array is passed as an untyped `void*` together with a `materialType`
+  tag, and the raygen program casts it to the right type. Struct
+  buffers use `OWL_USER_TYPE(T)`.
 - All three geoms go into one BLAS via `owlUserGeomGroupCreate()`.
 - **Intersection-to-CH communication**: the intersection program
   writes the object-space hit position and normal directly into the
