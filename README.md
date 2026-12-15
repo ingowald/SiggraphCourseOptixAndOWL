@@ -1,18 +1,18 @@
 # Siggraph 2026 Course on OptiX and OWL
 
-This repo contains the tutorial/sample code(s) for the 
-Siggraph 26 Course on RTX Ray Tracing with OptiX and OWL.
+This repo contains the tutorial/sample code(s) for the Siggraph 26
+Course on RTX Ray Tracing with OptiX and OWL.
 
 **Slides**: the course slides (PDF) can be downloaded from
 [Google Drive](https://drive.google.com/file/d/1myk5sOZXQ5JyWPdYCVj3zkwpj3XDqs6R/view?usp=sharing).
 
-**Landscape model**: for best experience, download the PBRT
-landscape model (in mini format) from
+**Landscape model**: for best experience, download the PBRT landscape
+model (in mini format) from
 [Google Drive](https://drive.google.com/file/d/1_opB0ZAS8jDRBRVJXBFbfDbZ5praXAsb/view?usp=sharing),
-and place it into the `data/` directory of your clone of this
-repo, as `data/ls.mini` (that is the name the samples look for).
-Steps 2e, 3e, and 4c default to this model; all other steps work
-with the small models that ship in `data/`.
+and place it into the `data/` directory of your clone of this repo, as
+`data/ls.mini` (that is the name the samples look for). Steps 2e, 3e,
+and 4c default to this model; all other steps work with the small
+models that ship in `data/`.
 
 # Building and Running
 
@@ -30,16 +30,16 @@ viewer are pulled in as git submodules:
     cmake --build . -j
 
 Each step builds one executable (`c1a-HelloOWL`, `c1b-HelloRayGen`,
-..., `c5b-CudaInterOp`). Steps that load a model take its file name
-on the command line; by default they load a model from this repo's
-`data/` directory. CMake bakes that directory's absolute path into
-the executables, so they can be run from any working directory. To
-use a different directory, set `-DSAMPLES_DATA_DIR=<path>`.
+..., `c5b-CudaInterOp`). Steps that load a model take its file name on
+the command line; by default they load a model from this repo's
+`data/` directory. CMake bakes that directory's absolute path into the
+executables, so they can be run from any working directory. To use a
+different directory, set `-DSAMPLES_DATA_DIR=<path>`.
 
-**GLFW**: the interactive viewer uses a system-installed GLFW (>=
-3.3) if CMake can find one (e.g., `libglfw3-dev` on Ubuntu). Otherwise
-it builds the copy bundled with the glfwViewer submodule, which on
-Linux needs the X11 development packages (e.g., `libxinerama-dev`,
+**GLFW**: the interactive viewer uses a system-installed GLFW (>= 3.3)
+if CMake can find one (e.g., `libglfw3-dev` on Ubuntu). Otherwise it
+builds the copy bundled with the glfwViewer submodule, which on Linux
+needs the X11 development packages (e.g., `libxinerama-dev`,
 `libxi-dev`, `libxcursor-dev`, `libxrandr-dev`). To always use the
 bundled copy, configure with `-DSAMPLES_USE_SYSTEM_GLFW=OFF`.
 
@@ -49,10 +49,9 @@ later):
 - `[model.mini]`: the model to load (2c to 4c)
 - `--camera from.x from.y from.z at.x at.y at.z up.x up.y up.z`
 - `-fovy <degrees>`
-- `--screenshot <file.png> [--frames N]`: render N frames (default
-  1), save the last one, and exit. The images in the per-step READMEs
-  were made this way.
-
+- `--screenshot <file.png> [--frames N]`: render N frames (default 1),
+  save the last one, and exit. The images in the per-step READMEs were
+  made this way.
 
 # Chapters
 
@@ -68,12 +67,12 @@ progress so far:
 
 Tests basic set-up of OptiX/OWL. Creates an OWL context, prints a
 "hello world", then simply exits.
-  
+
 Won't do anything useful in itself, but serves as a useful minimum
 testing sample: if this one doesn't compile or run then clearly
 something is missing in the host set-up: missing or wrong cmake,
 compiler, CUDA, etc; wrong version of CUDA, no optix-capable GPU or
-driver, etc. 
+driver, etc.
 
 Shows:
 
@@ -88,49 +87,49 @@ Shows:
 Extends the previous step to create an actual OptiX RayGen program,
 launches this, and prints the "Hello World" from within this RayGen
 program running on the device.
-  
+
 Shows:
 
 - how to write device programs; this sample only generates a single
-  (RayGen) device program, but other device programs later on will work
-  exactly the same way.
-  
+  (RayGen) device program, but other device programs later on will
+  work exactly the same way.
+
 - how to use OWLs `embed_ptx()` cmake macro to precompile devicecode
   into PTX, and how to embed that into the executable
-  
-- how to create a `OWLModule` device code module from embedded PTX code
 
-- how to create a `RayGen` program object for the corresponding device code
+- how to create a `OWLModule` device code module from embedded PTX
+  code
+
+- how to create a `RayGen` program object for the corresponding device
+  code
 
 - how to launch a raygen program
 
-- some basic functionality available within a raygen program, like querying
-  launch index, or doing `printf`s.
-  
+- some basic functionality available within a raygen program, like
+  querying launch index, or doing `printf`s.
 
 ## Step 1c: Program Data ([Chapter1c-ProgramData](Chapter1c-ProgramData/))
 
 Adds various kinds of program data to our raygen, and shows how to
 declare and set that.
-  
+
 Shows:
 
 - how to add various kinds of program data to a program (in this case,
   the raygen program, but the same will work for other programs too)
-  
+
 - how to use arrays of `OWLVarDecl` to describe this program data to
   OWL (so the app can then set these variables)
-  
+
 - how to use `owl<ProgramType>Set()` functions to set program data
   from the host.
 
 - how to use `owlBuildSBT()` to (re-)build a shader binding table
   (SBT) with the proper program data that was set.
 
-
 ## Step 1d: First Buffer, and Rendering of First (Test-)Frame  ([Chapter1d-FirstBufferAndTestFrame](Chapter1d-FirstBufferAndTestFrame/))
 
-Our first sample that actually renders a (test-)frame! 
+Our first sample that actually renders a (test-)frame!
 
 This sample uses an `OWLBuffer` to hold a frame buffer that then gets
 filled in---with a simple test pattern for now---by an appropriately
@@ -143,11 +142,11 @@ Shows:
 
 - how to assign a `OWLBuffer` to a program (in this case, the raygen
   program that needs to write into that)
-  
-- how OWL can translate from abstract host types like `OWLBuffer` to 
-  more low-level device representations (in this case, the device pointer
-  that this buffer represents)
-  
+
+- how OWL can translate from abstract host types like `OWLBuffer` to
+  more low-level device representations (in this case, the device
+  pointer that this buffer represents)
+
 - how to use `owlBufferGetPointer()` to query a device buffer's device
   address on the host, and then using CUDA interop (`cudaMemcpy()`) to
   copy that buffer's content to host memory.
@@ -178,10 +177,10 @@ Shows:
   have different values across multiple concurrently running launches,
   and can be changed between different launches without rebuilding the
   SBT.
-  
+
 - how to use the `OWLLaunchParams` type to describe per-launch optix
   globals, and how to set them.
-  
+
 - how to issue a optix launch with a given set of launch param values.
 
 <img src="Chapter1e-OptixGlobalsAndLaunchParams/result.jpg" width="400" alt="Step 1e result">
