@@ -89,7 +89,7 @@ OPTIX_CLOSEST_HIT_PROGRAM(Triangles_CH_RegularRays)()
         +      uv.x       * self.texcoords[triangle.y]
         +           uv.y  * self.texcoords[triangle.z];
     }
-    // use plain cuda tex3D<>():
+    // use plain cuda tex2D<>():
     float4 textureColor = tex2D<float4>(self.colorTexture,tc.x,tc.y);
     // for now, ignore alpha component - we'll deal with this in next
     // sample. 
@@ -219,8 +219,8 @@ OPTIX_RAYGEN_PROGRAM(renderFrame)()
   float v = (pixel.y+rng()) / fb.size.y;
 #endif
 
-  // hard-coded camera for a camera at y=-2, and a 2x2 sized image
-  // plane around the origin (ie, from x=-1,z=-1 to x=+1,z=+1)
+  // compute a primary ray through this pixel, using the camera that
+  // the host set in the launch params
   auto camera = lp.camera;
   vec3f rayOrigin
     = camera.position;
@@ -263,8 +263,10 @@ OPTIX_RAYGEN_PROGRAM(renderFrame)()
       // ==================================================================
       
       // get normal from the PRD, normalize, and face-forward it
+      // (against the direction of the *current* ray, which after the
+      // first bounce is no longer the primary ray)
       vec3f Ng = normalize(prd.hit.normal);
-      if (dot(Ng,rayDirection) > 0.f)
+      if (dot(Ng,ray.direction) > 0.f)
         Ng = -Ng;
 
       /* world-space shade point */
@@ -318,7 +320,11 @@ OPTIX_RAYGEN_PROGRAM(renderFrame)()
       if (dot(bounceDirection,Ng) < 0.f)
         bounceDirection = -bounceDirection;
 
-      vec3f brdfTerm = prd.brdf.diffuse * dot(bounceDirection,Ng);
+      // monte-carlo estimate of the bounce: brdf * cos / pdf. For a
+      // lambertian brdf (albedo/pi) and a *uniformly* sampled
+      // hemisphere (pdf = 1/(2pi)) this is 2 * albedo * cos. (With
+      // cosine-weighted sampling, as in 4c, it would be just albedo.)
+      vec3f brdfTerm = 2.f * prd.brdf.diffuse * dot(bounceDirection,Ng);
       pathThroughput *= brdfTerm;
 
       // quick check if path throughput even matters any more:

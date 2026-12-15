@@ -10,7 +10,7 @@ set(chapter_number "1d")
 set(chapter_topic  "FirstBufferAndTestFrame")
 set(chapter_name "Chapter${chapter_number}_${chapter_topic}")
 
-project(Chapter1d-FirstBufferAndTestFrame LANGUAGES CXX CUDA)
+project(${chapter_name} LANGUAGES CXX CUDA)
 
 if (NOT(TARGET owl::owl))
   add_subdirectory(../submodules/owl builddir-owl EXCLUDE_FROM_ALL)

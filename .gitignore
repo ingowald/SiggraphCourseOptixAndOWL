@@ -41,3 +41,6 @@ samples/advanced/optix7course/models/
 .claude
 .codex
 
+
+# large model downloaded separately (see README)
+data/ls.mini

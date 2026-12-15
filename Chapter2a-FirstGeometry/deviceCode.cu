@@ -48,8 +48,8 @@ OPTIX_RAYGEN_PROGRAM(renderTestFrame)()
   float u = (pixel.x+.5f) / fb.size.x;
   float v = (pixel.y+.5f) / fb.size.y;
 
-  // hard-coded camera for a camera at y=-2, and a 2x2 sized image
-  // plane around the origin (ie, from x=-1,z=-1 to x=+1,z=+1)
+  // compute a primary ray through this pixel, using one of two
+  // hard-coded cameras (the next sample replaces this with a real one)
 
 #if 1
  // this is a camera that looks at a unit box, from the top left

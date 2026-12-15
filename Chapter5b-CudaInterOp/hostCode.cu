@@ -64,12 +64,13 @@ struct SampleViewer : public owl::viewer::OWLViewer
   
   OWLGeom metalSpheresGeom, lambertianSpheresGeom, dielectricSpheresGeom;
   
-  /*! track some linear sequence number for each frame, so each frame
-    can use a new set of random numbers. this also serves as
-    acounting how many frames have been accumulated already, so will
+  /*! counts how many frames have been accumulated already, so will
     get reset to 0 every time the camera or other render settings
-    change. */
+    change - and, since the spheres move, in every frame. */
   int accumID = 0;
+  /*! running frame counter that never gets reset, so each frame can
+    use a new set of random numbers */
+  int frameID = 0;
   
   // inputs for cuda kernel that'll interpolate materials (glass all
   // has same IOR, nothing to animate)
@@ -104,6 +105,9 @@ void SampleViewer::resize(const vec2i &newSize)
       (owl,OWL_FLOAT3,newSize.x*newSize.y,nullptr);
   else 
     owlBufferResize(accumBuffer,newSize.x*newSize.y);
+  // the accum buffer content is no longer valid after a resize, so
+  // restart accumulation
+  accumID = 0;
 }
 
 /*! this function gets called whenever any camera manipulator
@@ -139,12 +143,12 @@ void SampleViewer::buildPipeline()
   // ------------------------------------------------------------------
   std::cout << "- creating OWL context...\n";
   owl = owlContextCreate(nullptr,1);
+  assert(owl && "could not create context");
   // ##################################################################
   // for this sample we go back to single ray type; the Pete Shirley
   // RTOW scene doesn't have lights...
   // ##################################################################
   owlContextSetRayTypeCount(owl,1);
-  assert(owl && "could not create context");
 
   // ------------------------------------------------------------------
   std::cout << "- creating module from precompiled device code...\n";
@@ -198,6 +202,9 @@ void SampleViewer::buildPipeline()
     { "accumID",
       OWL_INT,
       OWL_OFFSETOF(OptixGlobals,frameBuffer.accumID) },
+    { "frameID",
+      OWL_INT,
+      OWL_OFFSETOF(OptixGlobals,frameBuffer.frameID) },
     // ------------------------------------------------------------------
     { nullptr },
   };
@@ -328,15 +335,15 @@ void SampleViewer::buildSceneGeometry()
   dielectricSpheresCount = dielectricSpheres.size();
   for (int i=0;i<2;i++) {
     cudaMalloc(&d_metalMaterials[i],
-               metalMaterials[i].size()*sizeof(metalMaterials[i]));
+               metalMaterials[i].size()*sizeof(Metal));
     cudaMemcpy(d_metalMaterials[i],metalMaterials[i].data(),
-               metalMaterials[i].size()*sizeof(metalMaterials[i]),
+               metalMaterials[i].size()*sizeof(Metal),
                cudaMemcpyDefault);
 
     cudaMalloc(&d_lambertianMaterials[i],
-               lambertianMaterials[i].size()*sizeof(lambertianMaterials[i]));
+               lambertianMaterials[i].size()*sizeof(Lambertian));
     cudaMemcpy(d_lambertianMaterials[i],lambertianMaterials[i].data(),
-               lambertianMaterials[i].size()*sizeof(lambertianMaterials[i]),
+               lambertianMaterials[i].size()*sizeof(Lambertian),
                cudaMemcpyDefault);
   }
   // ==================================================================
@@ -568,6 +575,7 @@ void SampleViewer::render()
   owlParamsSetPointer(lp,"fb.color",fbPointer);
   owlParamsSetBuffer(lp,"fb.accum",accumBuffer);
   owlParamsSet1i(lp,"accumID",thisFrameID);
+  owlParamsSet1i(lp,"frameID",frameID++);
   
   owlParamsSetGroup(lp,"world",tlas);
 
@@ -602,6 +610,11 @@ SampleViewer::~SampleViewer()
   owlRayGenRelease(rg);
   std::cout << "- releasing module...\n";
   owlModuleRelease(mod);
+  std::cout << "- freeing our own (non-OWL) CUDA memory...\n";
+  for (int i=0;i<2;i++) {
+    cudaFree(d_metalMaterials[i]);
+    cudaFree(d_lambertianMaterials[i]);
+  }
   std::cout << "- destroying OWL context...\n";
   owlContextDestroy(owl); 
 }
@@ -616,20 +629,24 @@ int main(int ac, char **av)
     << OWL_TERMINAL_DEFAULT;
   
   std::cout << R"(
-This sample introduces the concept of optix
-'per-ray-data' (PRD) to communicate between different
-pipeline programs, and how owl offers some convenient
-helpers to make it easier to use this.
+This sample shows how to mix OWL with plain CUDA: every frame some
+CUDA kernels animate the spheres' positions and materials directly in
+OWL's device buffers, after which the accels and SBT get rebuilt.
 )";
 
   vec3f from = vec3f(0.f);
   vec3f at   = vec3f(0.f);
   vec3f up   = vec3f(0.f);
   float fovy = 60.f;
-  std::string sceneFileName = "";
+  // optional: render a given number of frames, save a screenshot of
+  // the last one, and exit (used to generate the README images)
+  std::string screenShotFileName = "";
+  int numFramesForScreenShot = 1;
   for (int i=1;i<ac;i++) {
     const std::string arg = av[i];
     if (arg == "--camera") {
+      if (i+9 >= ac)
+        throw std::runtime_error("--camera expects 9 values: from.xyz at.xyz up.xyz");
       from.x = std::stof(av[i+1]);
       from.y = std::stof(av[i+2]);
       from.z = std::stof(av[i+3]);
@@ -641,20 +658,18 @@ helpers to make it easier to use this.
       up.z = std::stof(av[i+9]);
       i += 9;
     } else if (arg == "-fovy") {
+      if (i+1 >= ac)
+        throw std::runtime_error("-fovy expects a value");
       fovy = std::stof(av[i+1]);
       i += 1;
-    } else if (arg[0] != '-') {
-      sceneFileName = arg;
-    } else if (arg == "-v0") {
-      from = vec3f(-1388.46, 1937.5, 4309.81);
-      at = vec3f(-3865.96, -1793.97, 6061.06);
-      up = vec3f(0, 1, 0);
-      fovy = 60.f;
-    } else if (arg == "-v1") {
-      from = vec3f(-678.018, 618.124, 3672.22);
-      at   = vec3f(-1733.15, -3330.65, 1137.9);
-      up   = vec3f(0, 1, 0);
-      fovy = 60.f;
+    } else if (arg == "--screenshot") {
+      if (i+1 >= ac)
+        throw std::runtime_error("--screenshot expects a file name");
+      screenShotFileName = av[++i];
+    } else if (arg == "--frames") {
+      if (i+1 >= ac)
+        throw std::runtime_error("--frames expects a value");
+      numFramesForScreenShot = std::stoi(av[++i]);
     } else
       throw std::runtime_error("un-recognized cmdline arg '"+arg+"'");
   }
@@ -668,10 +683,14 @@ helpers to make it easier to use this.
   sampleViewer->enableFlyMode();
   sampleViewer->enableInspectMode();
 
-  from = vec3f(13, 2, 3);
-  at = vec3f(0, 0, 0);
-  up = vec3f(0.f,1.f,0.f);
-  fovy = 20.f;
+  // use camera if one was set on cmdline, otherwise use the camera
+  // from Pete Shirley's RTOW scene (press space to get back to it)
+  if (up == vec3f(0.f)) {
+    from = vec3f(13, 2, 3);
+    at = vec3f(0, 0, 0);
+    up = vec3f(0.f,1.f,0.f);
+    fovy = 20.f;
+  }
   
   sampleViewer->setCameraOrientation
     (from,at,up,fovy);
@@ -679,10 +698,20 @@ helpers to make it easier to use this.
     (1.f);
   
   std::cout << "- starting the viewer...\n";
-  sampleViewer->showAndRun();
+  if (screenShotFileName.empty())
+    sampleViewer->showAndRun();
+  else {
+    // render the requested number of frames, then save the last one
+    int numFramesRendered = 0;
+    sampleViewer->showAndRun([&]() {
+      if (numFramesRendered++ < numFramesForScreenShot) return true;
+      sampleViewer->screenShot(screenShotFileName);
+      return false;
+    });
+  }
   // ==================================================================
   std::cout << OWL_TERMINAL_LIGHT_BLUE
-            << "\nImage saved; sample done; cleaning up:\n"
+            << "\nViewer closed; sample done; cleaning up:\n"
             << OWL_TERMINAL_DEFAULT;
   delete sampleViewer;
 

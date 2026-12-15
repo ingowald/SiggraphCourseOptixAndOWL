@@ -90,7 +90,7 @@ OPTIX_CLOSEST_HIT_PROGRAM(Triangles_CH_RegularRays)()
         +      uv.x       * self.texcoords[triangle.y]
         +           uv.y  * self.texcoords[triangle.z];
     }
-    // use plain cuda tex3D<>():
+    // use plain cuda tex2D<>():
     float4 textureColor = tex2D<float4>(self.colorTexture,tc.x,tc.y);
     // for now, ignore alpha component - we'll deal with this in next
     // sample. 
@@ -146,8 +146,8 @@ OPTIX_RAYGEN_PROGRAM(renderFrame)()
   float u = (pixel.x+.5f) / fb.size.x;
   float v = (pixel.y+.5f) / fb.size.y;
 
-  // hard-coded camera for a camera at y=-2, and a 2x2 sized image
-  // plane around the origin (ie, from x=-1,z=-1 to x=+1,z=+1)
+  // compute a primary ray through this pixel, using the camera that
+  // the host set in the launch params
   auto camera = optixLaunchParams.camera;
   vec3f rayOrigin
     = camera.position;
@@ -215,7 +215,7 @@ OPTIX_RAYGEN_PROGRAM(renderFrame)()
     // 'eyelight' term as before, just toned down by 10x.
     rayDirection = normalize(rayDirection);
     float ambientEyelightTerm 
-      = .05 + .1f * -dot(Ng,ray.direction);
+      = .05f + .1f * -dot(Ng,rayDirection);
     float lightTerm
       = isIlluminated
       ? lightRadiance * max(0.f,dot(normalize(lightDir),Ng))

@@ -62,7 +62,12 @@ struct OptixGlobals {
     vec2i     size;
     uint32_t *color;
     vec3f    *accum;
+    /*! how many frames have been accumulated so far (always 0 here,
+        since the scene changes every frame) */
     int       accumID;
+    /*! running frame counter that never gets reset; used to seed the
+        random number generator, so every frame gets fresh samples */
+    int       frameID;
   } frameBuffer;
   struct {
     vec3f position;

@@ -22,7 +22,9 @@ int main(int ac, char **av)
     << OWL_TERMINAL_DEFAULT;
   
   std::cout << R"(
-This sample shows hwo to declare and set 'program data' for device programs.
+This sample shows how to declare and set 'program data' for device
+programs (here: for the raygen program), and how the device program
+can read that data back from the SBT.
 )";
 
   // ==================================================================
