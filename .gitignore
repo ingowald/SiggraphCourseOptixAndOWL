@@ -44,3 +44,5 @@ samples/advanced/optix7course/models/
 
 # large model downloaded separately (see README)
 data/ls.mini
+# first-frame images the samples write into the working directory
+/Chapter*_*.jpg
